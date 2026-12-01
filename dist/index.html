@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2FA Auth - Two Factor Authenticator</title>
+<meta name="description" content="Generate 2FA codes computed entirely in your browser. Secrets are never sent to a server.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://2fa.bravoduck.tech/">
+<meta property="og:title" content="2FA Auth - Two Factor Authenticator">
+<meta property="og:description" content="Generate 2FA codes computed entirely in your browser. Secrets are never sent to a server.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="2FA Auth - Two Factor Authenticator">
+<meta name="twitter:description" content="Generate 2FA codes computed entirely in your browser. Secrets are never sent to a server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFFEF9; --ink:#141414; --yellow:#FFDA5C; --marquee:#FFB800;
+  --blue:#BDE6F2; --peach:#F6D9AE; --mint:#A9E7C6; --sky:#AACFF3; --pale:#C7F0D4;
+  --red:#B42318; --focus:#141414; --card-shadow:6px 6px 0 var(--ink);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background-color:#FFEFB0;background-image:radial-gradient(28rem circle at 8% 4%,rgba(189,230,242,.75),rgba(189,230,242,0) 70%),radial-gradient(24rem circle at 94% 12%,rgba(246,217,174,.85),rgba(246,217,174,0) 70%),radial-gradient(30rem circle at 88% 96%,rgba(169,231,198,.7),rgba(169,231,198,0) 70%),radial-gradient(rgba(20,20,20,.05) 1.2px,transparent 1.35px);background-size:auto,auto,auto,22px 22px;background-repeat:no-repeat,no-repeat,no-repeat,repeat;background-attachment:fixed;color:var(--ink);font-family:"Space Mono",ui-monospace,monospace;font-size:16px;line-height:1.55}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:"Nunito",sans-serif;line-height:1.12;margin:0}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.marquee{background:var(--marquee);border-bottom:2.5px solid var(--ink);overflow:hidden;padding:8px 0}
+.marquee-track{display:flex;width:max-content;animation:marquee 26s linear infinite}
+.marquee-track span{white-space:nowrap;font-weight:700;font-size:.85rem;padding-right:.5rem}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.topbar{max-width:1120px;margin:0 auto;padding:18px 20px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:"Nunito",sans-serif;font-weight:900;font-size:1.25rem;background:#fff;border:2.5px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:8px 14px;text-decoration:none;color:var(--ink)}
+.chip{background:var(--ink);color:var(--cream);border-radius:999px;padding:8px 14px;font-size:.8rem;font-weight:700}
+.top-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lang-switch{display:inline-flex;align-items:center;gap:3px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px;box-shadow:3px 3px 0 var(--ink)}
+.lang-switch button{min-width:46px;min-height:26px;padding:5px 12px;border:none;border-radius:999px;background:transparent;color:#4A4A4A;font-family:"Nunito",sans-serif;font-weight:800;font-size:.78rem;line-height:1.25;letter-spacing:.06em;cursor:pointer;transition:background-color .18s ease,color .18s ease}
+.lang-switch button:hover{background:#FFF3BF;color:var(--ink)}
+.lang-switch button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+.lang-switch button[aria-pressed="true"]:hover{background:var(--yellow)}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 20px calc(56px + env(safe-area-inset-bottom))}
+.card{border:2.5px solid var(--ink);border-radius:12px;box-shadow:var(--card-shadow);background:#fff}
+.bar{height:14px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.bar-fill{height:100%;background:var(--marquee);width:100%;transition:width .2s linear}
+.btn{min-height:48px;padding:11px 20px;border:2px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);background:#fff;color:var(--ink);font-family:"Nunito",sans-serif;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn-primary{background:var(--yellow)}
+.btn-danger{background:#FFD9D2}
+.btn-small{min-height:44px;padding:8px 14px;font-size:.9rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 8px;align-items:flex-end}
+.toolbar .search{flex:1 1 240px;min-width:0}
+.toolbar-actions{display:flex;gap:12px;flex-wrap:wrap}
+.field label{display:block;font-weight:700;font-size:.85rem;margin-bottom:6px}
+input[type="text"],input[type="search"],select{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);padding:10px 14px}
+input::placeholder{color:#5A5A5A}
+.count{font-size:.9rem;margin:10px 2px 14px}
+.accounts{display:grid;grid-template-columns:1fr;gap:22px}
+.acct{position:relative;padding:20px;animation:rise .45s ease both}
+.acct.c0{background:var(--blue)}.acct.c1{background:var(--yellow)}.acct.c2{background:var(--peach)}
+.acct.c3{background:var(--mint)}.acct.c4{background:var(--sky)}.acct.c5{background:var(--pale)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.acct-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;min-width:0}
+.acct-issuer{font-family:"Nunito",sans-serif;font-weight:900;font-size:1.2rem;overflow-wrap:anywhere}
+.acct-name{font-size:.9rem;overflow-wrap:anywhere}
+.sticker{position:absolute;top:-13px;right:16px;background:#fff;border:2px solid var(--red);color:var(--red);font-weight:700;font-size:.75rem;padding:2px 9px;border-radius:6px;transform:rotate(-2deg)}
+.code-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:14px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px 14px;min-height:64px;text-align:left;transition:transform .12s ease,box-shadow .12s ease;box-shadow:3px 3px 0 var(--ink)}
+.code-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.code{font-weight:700;font-size:clamp(1.7rem,7.5vw,2.15rem);letter-spacing:.1em;white-space:nowrap}
+.code.tick{animation:pop .3s ease}
+@keyframes pop{40%{transform:scale(1.045)}}
+.code-btn svg{flex:0 0 auto}
+.acct-meta{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;margin-top:12px}
+.acct-bar{margin-top:6px;height:10px}
+.acct-bar .bar-fill{background:var(--ink)}
+.acct-actions{display:flex;gap:10px;margin-top:14px}
+.icon-btn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;gap:7px;border:2px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);padding:8px 12px;font-weight:700;font-size:.85rem;box-shadow:3px 3px 0 var(--ink)}
+.icon-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.empty{background:var(--pale);padding:28px;text-align:center}
+.empty h2{font-size:1.45rem;margin-bottom:8px}
+.empty p{margin:0 auto 18px;max-width:46ch}
+.security{position:relative;background:var(--mint);padding:clamp(22px,3.5vw,32px);margin-top:34px}
+.security h2{font-size:1.5rem;margin-bottom:10px}
+.security ul{margin:0;padding-left:22px}
+.security li{margin:6px 0}
+.error-box{background:#FFD9D2;border:2px solid var(--red);border-radius:10px;color:var(--ink);padding:12px 14px;margin-top:14px;font-size:.9rem}
+.overlay{position:fixed;inset:0;background:rgba(20,20,20,.45);-webkit-backdrop-filter:blur(6px) saturate(1.1);backdrop-filter:blur(6px) saturate(1.1);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px;animation:overlayIn .22s ease both}
+.overlay[hidden]{display:none}
+.overlay.closing{animation:overlayOut .19s ease both}
+.dialog{background:var(--cream);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border:2.5px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 var(--ink);padding:24px 20px calc(24px + env(safe-area-inset-bottom));animation:dialogIn .28s cubic-bezier(.2,.9,.25,1) both}
+.overlay.closing .dialog{animation:dialogOut .19s ease both}
+@keyframes overlayIn{from{background:rgba(20,20,20,0);-webkit-backdrop-filter:blur(0px) saturate(1);backdrop-filter:blur(0px) saturate(1)}to{background:rgba(20,20,20,.45);-webkit-backdrop-filter:blur(6px) saturate(1.1);backdrop-filter:blur(6px) saturate(1.1)}}
+@keyframes overlayOut{from{background:rgba(20,20,20,.45);-webkit-backdrop-filter:blur(6px) saturate(1.1);backdrop-filter:blur(6px) saturate(1.1)}to{background:rgba(20,20,20,0);-webkit-backdrop-filter:blur(0px) saturate(1);backdrop-filter:blur(0px) saturate(1)}}
+@keyframes dialogIn{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes dialogOut{from{opacity:1;transform:scale(1) translateY(0)}to{opacity:0;transform:scale(.95) translateY(8px)}}
+.dialog:focus{outline:none}
+.dialog h2{font-size:1.5rem;margin-bottom:6px}
+.dialog .sub{margin:0 0 16px;font-size:.9rem}
+.form-grid{display:grid;gap:14px}
+.form-row{display:grid;gap:14px}
+.dialog-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.dialog-actions .btn{flex:1 1 140px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:12px;background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);padding:13px 14px;z-index:60;opacity:0;visibility:hidden;transform:translateY(18px);transition:transform .28s ease,opacity .28s ease,visibility 0s linear .3s;pointer-events:none}
+.toast.show{opacity:1;visibility:visible;transform:translateY(0);transition:transform .28s ease,opacity .28s ease;pointer-events:auto}
+.toast.hide{opacity:0;transform:translateY(10px)}
+.toast-icon{flex:0 0 auto;width:34px;height:34px;border:2px solid var(--ink);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:"Nunito",sans-serif;font-weight:900;font-size:1.05rem;line-height:1;background:var(--sky)}
+.toast[data-type="ok"] .toast-icon{background:var(--mint)}
+.toast[data-type="err"] .toast-icon{background:#FFD9D2}
+.toast-text{flex:1 1 auto;font-weight:700;font-size:.92rem;line-height:1.45;padding-top:6px;overflow-wrap:anywhere}
+.toast-close{flex:0 0 auto;width:40px;height:40px;margin:-5px -7px -5px 0;border:none;background:transparent;color:var(--ink);font-family:"Nunito",sans-serif;font-weight:900;font-size:1.3rem;line-height:1;border-radius:8px;cursor:pointer}
+.toast-close:hover{background:#FFF3BF}
+@media (min-width:640px){
+  .toast{left:50%;right:auto;width:min(560px,calc(100vw - 32px));transform:translate(-50%,18px)}
+  .toast.show{transform:translate(-50%,0)}
+  .toast.hide{transform:translate(-50%,10px)}
+}
+@media (min-width:560px){
+  .accounts{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr 1fr 1fr}
+}
+@media (min-width:640px){
+  .overlay{padding:20px}
+  .dialog{padding:28px}
+}
+@media (min-width:1200px){
+  .accounts{grid-template-columns:1fr 1fr 1fr}
+}
+@media (max-width:899px){
+  .gen-actions .lbl-long{display:none}
+  .gen-actions .lbl-short{display:inline}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar .search{flex:0 0 auto}
+  .toolbar-actions{display:grid;grid-template-columns:1fr 1fr}
+  .toolbar-actions .btn{width:100%;line-height:1.25}
+  .toolbar-actions #toolbarAddBtn{grid-column:1 / -1}
+}
+@media (max-width:559px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .topbar{padding-left:16px;padding-right:16px}
+  .generator .gen-actions{display:grid;grid-template-columns:1fr 1fr}
+  .gen-actions .btn{width:100%}
+  .acct{padding:17px}
+}
+.generator{background:var(--yellow);padding:clamp(22px,4vw,40px);margin-top:12px}
+.generator h1{font-size:clamp(1.85rem,5.2vw,2.9rem);font-weight:900;max-width:18ch}
+.generator .sub{margin:12px 0 18px;max-width:58ch}
+.generator textarea{width:100%;min-height:104px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);padding:14px;resize:vertical}
+.gen-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.lbl-short{display:none}
+.scan-box{position:relative;border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#000;margin-bottom:14px}
+.scan-box video{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.scan-frame{position:absolute;inset:16% 22%;border:3px solid var(--yellow);border-radius:12px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.28)}
+.gen-tokens{display:grid;grid-template-columns:1fr;gap:20px;margin-top:24px}
+.token{background:#fff;padding:17px;animation:rise .4s ease both}
+.token-label{font-family:"Nunito",sans-serif;font-weight:900;font-size:1.05rem;border:none;border-bottom:2px dashed #8a8a8a;background:transparent;padding:2px 0;width:100%;color:var(--ink);border-radius:0}
+.gen-empty{background:#fff;border:2px dashed var(--ink);border-radius:10px;padding:16px;margin-top:24px;font-size:.9rem}
+.section-title{font-family:"Nunito",sans-serif;font-weight:900;font-size:clamp(1.4rem,3.4vw,1.8rem);margin:42px 0 2px}
+.section-sub{margin:0;font-size:.92rem;max-width:62ch}
+@media (min-width:560px){.gen-tokens{grid-template-columns:1fr 1fr}}
+@media (min-width:1200px){.gen-tokens{grid-template-columns:1fr 1fr 1fr}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto}
+  .marquee-track{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+<header class="topbar">
+  <a class="logo" href="./">2fa.bravoduck.tech</a>
+  <div class="top-actions">
+    <span class="chip" data-i18n="chipLocal">Berjalan lokal di browser ini</span>
+    <div class="lang-switch" role="group" aria-label="Language / Bahasa">
+      <button type="button" id="langIdBtn" aria-pressed="true">ID</button>
+      <button type="button" id="langEnBtn" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card generator" aria-labelledby="pageTitle">
+    <h1 id="pageTitle" data-i18n="heroTitle">Tempel secret, kode 2FA langsung muncul.</h1>
+    <p class="sub" data-i18n="heroSub">Satu secret per baris, bisa banyak sekaligus, atau tempel tautan otpauth, atau pindai QR pakai kamera. Kode dihitung di perangkat ini saat itu juga, tanpa daftar, tanpa kirim ke server, dan token di kotak ini tidak disimpan.</p>
+    <div class="field">
+      <label for="genInput" data-i18n="secretLabel">Secret Key 2FA</label>
+      <textarea id="genInput" data-i18n-ph="genPh" placeholder="Tempel secret Base32 di sini, contoh: JBSWY3DPEHPK3PXP" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
+    </div>
+    <div class="gen-actions">
+      <button class="btn" id="genScanBtn" type="button"><span class="lbl-long" data-i18n="scanLong">Pindai QR pakai kamera</span><span class="lbl-short" data-i18n="scanShort">Pindai QR</span></button>
+      <button class="btn" id="genUploadBtn" type="button"><span class="lbl-long" data-i18n="uploadLong">Unggah gambar QR</span><span class="lbl-short" data-i18n="uploadShort">Unggah QR</span></button>
+      <button class="btn" id="genPasteBtn" type="button"><span class="lbl-long" data-i18n="pasteLong">Tempel dari clipboard</span><span class="lbl-short" data-i18n="pasteShort">Tempel</span></button>
+      <button class="btn" id="genClearBtn" type="button" data-i18n="clear">Bersihkan</button>
+    </div>
+    <input type="file" id="qrFile" accept="image/*" class="visually-hidden" data-i18n-aria="qrFileAria" aria-label="Pilih gambar QR untuk dibaca">
+    <div class="error-box" id="genError" role="alert" hidden></div>
+    <div class="gen-empty" id="genEmpty" data-i18n="genEmpty">Belum ada token. Begitu secret yang valid ditempel, kodenya muncul di sini lengkap dengan hitung mundurnya.</div>
+    <div class="gen-tokens" id="genTokens" data-i18n-aria="genTokensAria" aria-label="Token hasil generator"></div>
+  </section>
+  <h2 class="section-title" data-i18n="savedTitle">Akun tersimpan</h2>
+  <p class="section-sub" data-i18n="savedSub">Untuk akun yang dipakai berulang. Tersimpan di browser ini saja, siap dibuka kapan pun tanpa menempel secret lagi.</p>
+  <div class="toolbar">
+    <div class="field search">
+      <label for="searchInput" data-i18n="searchLabel">Cari akun</label>
+      <input type="search" id="searchInput" data-i18n-ph="searchPh" placeholder="Ketik nama layanan atau akun" autocomplete="off">
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn btn-primary" id="toolbarAddBtn" type="button" data-i18n="addAccount">Tambah akun</button>
+      <button class="btn" id="importBtn" type="button" data-i18n="importBtn">Impor cadangan</button>
+      <button class="btn" id="exportBtn" type="button" data-i18n="exportBtn">Ekspor cadangan</button>
+    </div>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" class="visually-hidden" data-i18n-aria="importAria" aria-label="Pilih berkas cadangan JSON untuk diimpor">
+  <div class="error-box" id="importError" role="alert" hidden></div>
+  <p class="count" id="countLabel" aria-live="polite"></p>
+  <section class="accounts" id="accountsGrid" aria-label="Daftar akun 2FA"></section>
+  <section class="card empty" id="emptyState" hidden>
+    <h2 data-i18n="emptyTitle">Belum ada akun yang cocok</h2>
+    <p id="emptyText">Daftar masih kosong. Tambahkan akun pertama kamu dari secret yang diberikan layanan saat kamu mengaktifkan 2FA.</p>
+    <button class="btn btn-primary" id="emptyAddBtn" type="button" data-i18n="addFirst">Tambah akun pertama</button>
+  </section>
+  <section class="card security" aria-labelledby="securityTitle">
+    <span class="sticker" data-i18n="secBadge">Penting!</span>
+    <h2 id="securityTitle" data-i18n="secTitle">Keamanan dan Privasi</h2>
+    <ul>
+      <li data-i18n="sec1">Seluruh proses pembuatan kode berlangsung secara lokal di browser. Secret tidak dikirim ke server mana pun, dan halaman ini dibatasi oleh Content Security Policy agar tidak dapat melakukan permintaan jaringan.</li>
+      <li data-i18n="sec2">Token yang dihasilkan melalui generator tidak disimpan. Token akan hilang ketika halaman ditutup atau dimuat ulang.</li>
+      <li data-i18n="sec3">Akun pada bagian Akun Tersimpan hanya berada di penyimpanan lokal browser pada perangkat yang digunakan. Penghapusan data situs pada browser akan menghapus seluruh akun tersebut secara permanen.</li>
+      <li data-i18n="sec4">Kode dibuat berdasarkan standar TOTP (RFC 6238), serupa dengan aplikasi authenticator pada umumnya. Keakuratan kode bergantung pada ketepatan waktu perangkat.</li>
+      <li data-i18n="sec5">Pemindaian kode QR bersifat opsional. Kamera hanya aktif setelah tombol Pindai QR dipilih, dan citra kamera diproses sepenuhnya pada perangkat tanpa diunggah.</li>
+      <li data-i18n="sec6">Berkas cadangan hasil ekspor memuat secret dalam bentuk teks biasa tanpa enkripsi. Berkas tersebut harus disimpan di lokasi yang aman dan tidak dibagikan kepada pihak mana pun.</li>
+      <li data-i18n="sec7">Pengelola layanan tidak memiliki akses terhadap secret maupun kode yang dihasilkan melalui halaman ini.</li>
+    </ul>
+  </section>
+</main>
+<div class="overlay" id="acctOverlay" hidden>
+  <div class="dialog" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">Tambah akun</h2>
+    <p class="sub" data-i18n="modalSub">Isi dari secret Base32, atau tempel tautan otpauth di kolom paling bawah lalu tekan Isi otomatis.</p>
+    <form id="acctForm" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="fIssuer" data-i18n="issuerLabel">Nama layanan</label>
+          <input type="text" id="fIssuer" data-i18n-ph="exampleIssuer" placeholder="Contoh: Google" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="fAccount" data-i18n="accountLabel">Nama akun</label>
+          <input type="text" id="fAccount" data-i18n-ph="exampleAccount" placeholder="Contoh: budi.santoso@gmail.com" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="fSecret" data-i18n="secretFieldLabel">Secret Base32</label>
+          <input type="text" id="fSecret" data-i18n-ph="exampleSecret" placeholder="Contoh: JBSWY3DPEHPK3PXP" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="fDigits" data-i18n="digitsLabel">Digit</label>
+            <select id="fDigits"><option value="6" data-i18n="opt6">6 digit</option><option value="8" data-i18n="opt8">8 digit</option></select>
+          </div>
+          <div class="field">
+            <label for="fPeriod" data-i18n="periodLabel">Periode</label>
+            <select id="fPeriod"><option value="30" data-i18n="opt30">30 detik</option><option value="60" data-i18n="opt60">60 detik</option></select>
+          </div>
+          <div class="field">
+            <label for="fAlgo" data-i18n="algoLabel">Algoritma</label>
+            <select id="fAlgo"><option value="SHA-1">SHA-1</option><option value="SHA-256">SHA-256</option><option value="SHA-512">SHA-512</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fOtp" data-i18n="otpLabel">Tautan otpauth, opsional</label>
+          <input type="text" id="fOtp" placeholder="otpauth://totp/..." autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="error-box" id="formError" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button class="btn" id="parseOtpBtn" type="button" data-i18n="autofill">Isi otomatis</button>
+        <button class="btn" id="cancelBtn" type="button" data-i18n="cancel">Batal</button>
+        <button class="btn btn-primary" id="saveBtn" type="submit" data-i18n="saveAccount">Simpan akun</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="overlay" id="delOverlay" hidden>
+  <div class="dialog" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="delTitle">
+    <h2 id="delTitle" data-i18n="delTitle">Hapus akun ini?</h2>
+    <p class="sub" id="delText"></p>
+    <div class="dialog-actions">
+      <button class="btn" id="delCancelBtn" type="button" data-i18n="cancel">Batal</button>
+      <button class="btn btn-danger" id="delConfirmBtn" type="button" data-i18n="delConfirm">Ya, hapus</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="scanOverlay" hidden>
+  <div class="dialog" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="scanTitle">
+    <h2 id="scanTitle" data-i18n="scanTitle">Pindai QR 2FA</h2>
+    <p class="sub" data-i18n="scanSub">Arahkan kamera ke QR yang ditampilkan layanan saat kamu mengaktifkan 2FA. Gambar kamera hanya diproses di perangkat ini.</p>
+    <div class="scan-box">
+      <video id="scanVideo" width="640" height="480" playsinline muted></video>
+      <div class="scan-frame" aria-hidden="true"></div>
+    </div>
+    <canvas id="scanCanvas" hidden></canvas>
+    <p class="sub" id="scanStatus" role="status" aria-live="polite">Menyiapkan kamera...</p>
+    <div class="error-box" id="scanError" role="alert" hidden></div>
+    <div class="dialog-actions">
+      <button class="btn" id="scanUploadBtn" type="button" data-i18n="uploadQr">Unggah gambar QR</button>
+      <button class="btn btn-danger" id="scanCancelBtn" type="button" data-i18n="cancel">Batal</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" data-type="info">
+  <span class="toast-icon" id="toastIcon" aria-hidden="true">i</span>
+  <span class="toast-text" id="toastText"></span>
+  <button class="toast-close" id="toastClose" type="button" data-i18n-aria="dismissToast" aria-label="Tutup notifikasi">&times;</button>
+</div>
+<script>
+"use strict";
+const LS_KEY = "bravoduck-2fa-accounts-v1";
+const $ = (id) => document.getElementById(id);
+const STR = {
+id: {
+  docTitle: "2FA Auth - Two Factor Authenticator",
+  docDesc: "Generate 2FA codes computed entirely in your browser. Secrets are never sent to a server.",
+  marquee: "KODE DIHITUNG LOKAL DI PERANGKAT INI \u2022 SECRET TIDAK PERNAH DIKIRIM KE SERVER \u2022 KETUK KODE UNTUK MENYALIN \u2022 SIMPAN CADANGAN SECRET DI TEMPAT AMAN \u2022 ",
+  chipLocal: "Berjalan lokal di browser ini",
+  heroTitle: "Tempel secret, kode 2FA langsung muncul.",
+  heroSub: "Satu secret per baris, bisa banyak sekaligus, atau tempel tautan otpauth, atau pindai QR pakai kamera. Kode dihitung di perangkat ini saat itu juga, tanpa daftar, tanpa kirim ke server, dan token di kotak ini tidak disimpan.",
+  secretLabel: "Secret Key 2FA",
+  genPh: "Tempel secret Base32 di sini, contoh: JBSWY3DPEHPK3PXP",
+  scanLong: "Pindai QR pakai kamera", scanShort: "Pindai QR",
+  uploadLong: "Unggah gambar QR", uploadShort: "Unggah QR",
+  pasteLong: "Tempel dari clipboard", pasteShort: "Tempel",
+  clear: "Bersihkan",
+  qrFileAria: "Pilih gambar QR untuk dibaca",
+  genEmpty: "Belum ada token. Begitu secret yang valid ditempel, kodenya muncul di sini lengkap dengan hitung mundurnya.",
+  genTokensAria: "Token hasil generator",
+  savedTitle: "Akun tersimpan",
+  savedSub: "Untuk akun yang dipakai berulang. Tersimpan di browser ini saja, siap dibuka kapan pun tanpa menempel secret lagi.",
+  searchLabel: "Cari akun", searchPh: "Ketik nama layanan atau akun",
+  addAccount: "Tambah akun", importBtn: "Impor cadangan", exportBtn: "Ekspor cadangan",
+  importAria: "Pilih berkas cadangan JSON untuk diimpor",
+  emptyTitle: "Belum ada akun yang cocok", addFirst: "Tambah akun pertama",
+  secTitle: "Keamanan dan Privasi", secBadge: "Penting!",
+  sec1: "Seluruh proses pembuatan kode berlangsung secara lokal di browser. Secret tidak dikirim ke server mana pun, dan halaman ini dibatasi oleh Content Security Policy agar tidak dapat melakukan permintaan jaringan.",
+  sec2: "Token yang dihasilkan melalui generator tidak disimpan. Token akan hilang ketika halaman ditutup atau dimuat ulang.",
+  sec3: "Akun pada bagian Akun Tersimpan hanya berada di penyimpanan lokal browser pada perangkat yang digunakan. Penghapusan data situs pada browser akan menghapus seluruh akun tersebut secara permanen.",
+  sec4: "Kode dibuat berdasarkan standar TOTP (RFC 6238), serupa dengan aplikasi authenticator pada umumnya. Keakuratan kode bergantung pada ketepatan waktu perangkat.",
+  sec5: "Pemindaian kode QR bersifat opsional. Kamera hanya aktif setelah tombol Pindai QR dipilih, dan citra kamera diproses sepenuhnya pada perangkat tanpa diunggah.",
+  sec6: "Berkas cadangan hasil ekspor memuat secret dalam bentuk teks biasa tanpa enkripsi. Berkas tersebut harus disimpan di lokasi yang aman dan tidak dibagikan kepada pihak mana pun.",
+  sec7: "Pengelola layanan tidak memiliki akses terhadap secret maupun kode yang dihasilkan melalui halaman ini.",
+  addTitle: "Tambah akun", editTitle: "Ubah akun",
+  modalSub: "Isi dari secret Base32, atau tempel tautan otpauth di kolom paling bawah lalu tekan Isi otomatis.",
+  issuerLabel: "Nama layanan", accountLabel: "Nama akun", secretFieldLabel: "Secret Base32",
+  exampleIssuer: "Contoh: Google", exampleAccount: "Contoh: budi.santoso@gmail.com", exampleSecret: "Contoh: JBSWY3DPEHPK3PXP",
+  digitsLabel: "Digit", opt6: "6 digit", opt8: "8 digit",
+  periodLabel: "Periode", opt30: "30 detik", opt60: "60 detik",
+  algoLabel: "Algoritma", otpLabel: "Tautan otpauth, opsional",
+  autofill: "Isi otomatis", cancel: "Batal", saveAccount: "Simpan akun",
+  delTitle: "Hapus akun ini?", delConfirm: "Ya, hapus",
+  scanTitle: "Pindai QR 2FA",
+  scanSub: "Arahkan kamera ke QR yang ditampilkan layanan saat kamu mengaktifkan 2FA. Gambar kamera hanya diproses di perangkat ini.",
+  scanPreparing: "Menyiapkan kamera...", uploadQr: "Unggah gambar QR",
+  copied: "Kode untuk {label} disalin.", copyAria: "Salin kode untuk {label}", dismissToast: "Tutup notifikasi",
+  editWord: "Ubah", deleteWord: "Hapus",
+  editAria: "Ubah akun {issuer}", deleteAria: "Hapus akun {issuer}",
+  metaLine: "{d} digit, {p} detik", remain: "Berganti {n} dtk", errCode: "GALAT",
+  countLine: "{total} akun tersimpan di browser ini. Menampilkan {shown}.",
+  emptyNone: "Daftar masih kosong. Tambahkan akun pertama kamu dari secret yang diberikan layanan saat kamu mengaktifkan 2FA.",
+  emptyNoMatch: "Tidak ada akun yang cocok dengan pencarian itu. Coba kata kunci lain, atau tambahkan akun baru.",
+  delText: "Akun {issuer} ({account}) akan dihapus dari browser ini. Kode 2FA dari secret yang sama tidak bisa dibuat lagi di sini setelah dihapus.",
+  otpEmpty: "Kolom tautan otpauth masih kosong.",
+  otpFilled: "Kolom terisi dari tautan otpauth.",
+  otpInvalid: "Tautan otpauth tidak valid. Periksa lagi, atau isi kolom manual di atas.",
+  requiredAll: "Nama layanan, nama akun, dan secret wajib diisi semua.",
+  secretErrSuffix: " Periksa kembali secret dari layananmu.",
+  base32Chars: "Secret mengandung karakter di luar Base32.", tooShort: "Secret terlalu pendek.",
+  acctUpdated: "Akun {issuer} diperbarui.", acctAdded: "Akun {issuer} ditambahkan.",
+  acctDeleted: "Akun {issuer} dihapus.", acctDeletedPlain: "Akun dihapus.",
+  noAccountsExport: "Belum ada akun untuk diekspor.",
+  exportedToast: "Cadangan diunduh. Berkas itu berisi secret mentah, simpan baik-baik.",
+  importDone: "Impor selesai: {a} ditambahkan, {s} dilewati.",
+  importErr: "Berkas cadangan tidak bisa dibaca. Pastikan berkasnya adalah JSON hasil Ekspor cadangan dari halaman ini.",
+  tokenN: "Token {n}",
+  lineOtpInvalid: "Baris {n}: tautan otpauth tidak valid.",
+  lineSecretInLink: "Baris {n}: secret di dalam tautan tidak valid.",
+  lineNotBase32: "Baris {n}: bukan secret Base32 yang valid.",
+  notStored: "Tidak disimpan", saveToSaved: "Simpan ke akun tersimpan",
+  tokenNameAria: "Nama token {n}", saveTokenAria: "Simpan token {label} ke akun tersimpan",
+  clipEmpty: "Clipboard kosong.", clipDenied: "Browser belum mengizinkan baca clipboard. Tempel manual dengan Ctrl+V.",
+  libFail: "Pustaka pembaca QR gagal dimuat. Periksa koneksi lalu coba lagi.",
+  qrOtpOk: "QR otpauth terbaca dan tokennya sudah dibuat.", qrSecretOk: "QR secret terbaca dan tokennya sudah dibuat.",
+  qrNone: "Tidak ada QR 2FA yang terbaca dari gambar itu. Coba gambar yang lebih tajam.",
+  imgBad: "Gambar tidak bisa dibaca.",
+  noCamApi: "Browser ini tidak menyediakan akses kamera. Pakai tombol Unggah gambar QR, atau tempel secret secara manual.",
+  noCamStatus: "Kamera tidak tersedia di browser ini.",
+  camDenied: "Kamera tidak bisa dibuka. Izinkan akses kamera untuk situs ini, atau pakai tombol Unggah gambar QR.",
+  camDeniedStatus: "Izin kamera belum diberikan.",
+  camReady: "Kamera menyala. Arahkan ke QR di dalam bingkai kuning.",
+  qrWrong: "QR terbaca tapi isinya bukan otpauth atau secret 2FA. Arahkan ke QR yang benar."
+},
+en: {
+  docTitle: "2FA Auth - Two Factor Authenticator",
+  docDesc: "Generate 2FA codes computed entirely in your browser. Secrets are never sent to a server.",
+  marquee: "CODES ARE COMPUTED LOCALLY ON THIS DEVICE \u2022 SECRETS ARE NEVER SENT TO A SERVER \u2022 TAP A CODE TO COPY IT \u2022 KEEP SECRET BACKUPS SOMEWHERE SAFE \u2022 ",
+  chipLocal: "Runs locally in this browser",
+  heroTitle: "Paste a secret, get your 2FA code instantly.",
+  heroSub: "One secret per line, as many as you like, or paste an otpauth link, or scan a QR code with the camera. Codes are computed on this device right away, with no sign-up, nothing sent to a server, and tokens in this box are not stored.",
+  secretLabel: "2FA Secret Key",
+  genPh: "Paste a Base32 secret here, e.g. JBSWY3DPEHPK3PXP",
+  scanLong: "Scan QR with camera", scanShort: "Scan QR",
+  uploadLong: "Upload QR image", uploadShort: "Upload QR",
+  pasteLong: "Paste from clipboard", pasteShort: "Paste",
+  clear: "Clear",
+  qrFileAria: "Choose a QR image to read",
+  genEmpty: "No tokens yet. As soon as a valid secret is pasted, its code appears here together with its countdown.",
+  genTokensAria: "Generated tokens",
+  savedTitle: "Saved accounts",
+  savedSub: "For accounts you use repeatedly. Stored in this browser only, ready to open anytime without pasting the secret again.",
+  searchLabel: "Search accounts", searchPh: "Type a service or account name",
+  addAccount: "Add account", importBtn: "Import backup", exportBtn: "Export backup",
+  importAria: "Choose a JSON backup file to import",
+  emptyTitle: "No matching accounts yet", addFirst: "Add your first account",
+  secTitle: "Security and Privacy", secBadge: "Important!",
+  sec1: "All code generation takes place locally in the browser. Secrets are not sent to any server, and this page is restricted by a Content Security Policy so it cannot make network requests.",
+  sec2: "Tokens produced by the generator are not stored. They disappear when the page is closed or reloaded.",
+  sec3: "Accounts in the Saved Accounts section reside only in the local storage of the browser on the device in use. Clearing site data in the browser permanently deletes all of those accounts.",
+  sec4: "Codes are generated according to the TOTP standard (RFC 6238), similar to authenticator applications in general. Code accuracy depends on the accuracy of the device clock.",
+  sec5: "QR code scanning is optional. The camera is active only after the Scan QR button is selected, and camera images are processed entirely on the device without being uploaded.",
+  sec6: "Exported backup files contain secrets in plain text without encryption. Such files must be stored in a secure location and must not be shared with any other party.",
+  sec7: "The service operator has no access to the secrets or codes generated through this page.",
+  addTitle: "Add account", editTitle: "Edit account",
+  modalSub: "Fill in from the Base32 secret, or paste an otpauth link in the last field and press Autofill.",
+  issuerLabel: "Service name", accountLabel: "Account name", secretFieldLabel: "Base32 Secret",
+  exampleIssuer: "Example: Google", exampleAccount: "Example: budi.santoso@gmail.com", exampleSecret: "Example: JBSWY3DPEHPK3PXP",
+  digitsLabel: "Digits", opt6: "6 digits", opt8: "8 digits",
+  periodLabel: "Period", opt30: "30 seconds", opt60: "60 seconds",
+  algoLabel: "Algorithm", otpLabel: "otpauth link, optional",
+  autofill: "Autofill", cancel: "Cancel", saveAccount: "Save account",
+  delTitle: "Delete this account?", delConfirm: "Yes, delete",
+  scanTitle: "Scan 2FA QR",
+  scanSub: "Point the camera at the QR shown by the service while you enable 2FA. Camera images are processed only on this device.",
+  scanPreparing: "Preparing camera...", uploadQr: "Upload QR image",
+  copied: "Code for {label} copied.", copyAria: "Copy code for {label}", dismissToast: "Dismiss notification",
+  editWord: "Edit", deleteWord: "Delete",
+  editAria: "Edit account {issuer}", deleteAria: "Delete account {issuer}",
+  metaLine: "{d} digits, {p} seconds", remain: "Changes in {n}s", errCode: "ERROR",
+  countLine: "{total} accounts saved in this browser. Showing {shown}.",
+  emptyNone: "The list is still empty. Add your first account from the secret the service gave you when you enabled 2FA.",
+  emptyNoMatch: "No account matches that search. Try another keyword, or add a new account.",
+  delText: "The account {issuer} ({account}) will be removed from this browser. Codes from the same secret can no longer be generated here after deletion.",
+  otpEmpty: "The otpauth link field is still empty.",
+  otpFilled: "Fields filled from the otpauth link.",
+  otpInvalid: "The otpauth link is invalid. Check it again, or fill in the fields above manually.",
+  requiredAll: "Service name, account name, and secret are all required.",
+  secretErrSuffix: " Check the secret from your service again.",
+  base32Chars: "The secret contains characters outside Base32.", tooShort: "The secret is too short.",
+  acctUpdated: "Account {issuer} updated.", acctAdded: "Account {issuer} added.",
+  acctDeleted: "Account {issuer} deleted.", acctDeletedPlain: "Account deleted.",
+  noAccountsExport: "There are no accounts to export yet.",
+  exportedToast: "Backup downloaded. That file contains raw secrets, keep it safe.",
+  importDone: "Import complete: {a} added, {s} skipped.",
+  importErr: "The backup file could not be read. Make sure it is a JSON file produced by Export backup on this page.",
+  tokenN: "Token {n}",
+  lineOtpInvalid: "Line {n}: invalid otpauth link.",
+  lineSecretInLink: "Line {n}: the secret inside the link is invalid.",
+  lineNotBase32: "Line {n}: not a valid Base32 secret.",
+  notStored: "Not saved", saveToSaved: "Save to saved accounts",
+  tokenNameAria: "Name of token {n}", saveTokenAria: "Save token {label} to saved accounts",
+  clipEmpty: "Clipboard is empty.", clipDenied: "The browser has not allowed clipboard reading yet. Paste manually with Ctrl+V.",
+  libFail: "The QR reader library failed to load. Check your connection and try again.",
+  qrOtpOk: "otpauth QR read and its token has been created.", qrSecretOk: "Secret QR read and its token has been created.",
+  qrNone: "No 2FA QR could be read from that image. Try a sharper image.",
+  imgBad: "The image could not be read.",
+  noCamApi: "This browser does not provide camera access. Use the Upload QR image button, or paste the secret manually.",
+  noCamStatus: "Camera is not available in this browser.",
+  camDenied: "The camera could not be opened. Allow camera access for this site, or use the Upload QR image button.",
+  camDeniedStatus: "Camera permission has not been granted yet.",
+  camReady: "Camera is on. Point it at the QR inside the yellow frame.",
+  qrWrong: "A QR was read, but its content is not an otpauth link or a 2FA secret. Point at the right QR."
+}
+};
+const LANG_KEY = "bravoduck-2fa-lang";
+let lang = "id";
+try {
+  const savedLang = localStorage.getItem(LANG_KEY);
+  if (savedLang === "en" || savedLang === "id") lang = savedLang;
+  else if ((navigator.language || "").toLowerCase().startsWith("en")) lang = "en";
+} catch (e) {}
+function t(key, vars) {
+  let s = (STR[lang] && STR[lang][key]) || STR.id[key] || key;
+  if (vars) for (const k in vars) s = s.split("{" + k + "}").join(String(vars[k]));
+  return s;
+}
+
+$("marqueeTrack").innerHTML = "<span></span><span></span>";
+
+function loadAccounts() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw === null) {
+      const demo = [{ id: "demo-1", issuer: "Demo", account: "contoh@bravoduck.tech", secret: "JBSWY3DPEHPK3PXP", digits: 6, period: 30, algo: "SHA-1", demo: true }];
+      localStorage.setItem(LS_KEY, JSON.stringify(demo));
+      return demo;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) { return []; }
+}
+let accounts = loadAccounts();
+let editingId = null;
+let pendingDeleteId = null;
+let lastFocus = null;
+const codeCache = new Map();
+
+function saveAccounts() { localStorage.setItem(LS_KEY, JSON.stringify(accounts)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function normalizeSecret(s) { return String(s || "").toUpperCase().replace(/[\s-]/g, ""); }
+
+function base32Decode(input) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const clean = normalizeSecret(input).replace(/=+$/, "");
+  if (!clean || /[^A-Z2-7]/.test(clean)) throw new Error(t("base32Chars"));
+  let bits = 0, value = 0;
+  const out = [];
+  for (const ch of clean) {
+    value = (value << 5) | alphabet.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) { out.push((value >>> (bits - 8)) & 0xff); bits -= 8; }
+  }
+  if (!out.length) throw new Error(t("tooShort"));
+  return new Uint8Array(out);
+}
+
+async function totpCode(acct, atMs) {
+  const secretBytes = base32Decode(acct.secret);
+  const counter = Math.floor(atMs / 1000 / acct.period);
+  const msg = new Uint8Array(8);
+  let c = BigInt(counter);
+  for (let i = 7; i >= 0; i--) { msg[i] = Number(c & 0xffn); c >>= 8n; }
+  const key = await crypto.subtle.importKey("raw", secretBytes, { name: "HMAC", hash: acct.algo || "SHA-1" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+  const offset = sig[sig.length - 1] & 0x0f;
+  const binary = ((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff);
+  const mod = binary % Math.pow(10, acct.digits);
+  return String(mod).padStart(acct.digits, "0");
+}
+function groupCode(code) {
+  if (code.length === 6) return code.slice(0, 3) + " " + code.slice(3);
+  if (code.length === 8) return code.slice(0, 4) + " " + code.slice(4);
+  return code;
+}
+const toastQueue = [];
+let toastBusy = false;
+let toastTimer = null;
+let toastHideTimer = null;
+let toastEndsAt = 0;
+let toastRemaining = 0;
+function toast(msg, type) {
+  toastQueue.push({ msg, type: type || "info" });
+  if (!toastBusy) showNextToast();
+}
+function showNextToast() {
+  const item = toastQueue.shift();
+  const box = $("toast");
+  if (!item) { toastBusy = false; return; }
+  toastBusy = true;
+  clearTimeout(toastHideTimer);
+  box.dataset.type = item.type;
+  $("toastIcon").textContent = item.type === "ok" ? "✓" : item.type === "err" ? "!" : "i";
+  $("toastText").textContent = item.msg;
+  box.classList.remove("hide");
+  box.classList.add("show");
+  const base = item.type === "err" ? 4600 : 2800;
+  startToastTimer(Math.min(7000, base + Math.max(0, item.msg.length - 40) * 45));
+}
+function startToastTimer(ms) {
+  clearTimeout(toastTimer);
+  toastRemaining = ms;
+  toastEndsAt = Date.now() + ms;
+  toastTimer = setTimeout(dismissToast, ms);
+}
+function dismissToast() {
+  const box = $("toast");
+  if (!box.classList.contains("show")) return;
+  clearTimeout(toastTimer);
+  toastEndsAt = 0;
+  box.classList.add("hide");
+  box.classList.remove("show");
+  toastHideTimer = setTimeout(() => { box.classList.remove("hide"); showNextToast(); }, 230);
+}
+$("toastClose").addEventListener("click", dismissToast);
+$("toast").addEventListener("mouseenter", () => {
+  if (!toastBusy || !toastEndsAt || !$("toast").classList.contains("show")) return;
+  clearTimeout(toastTimer);
+  toastRemaining = Math.max(300, toastEndsAt - Date.now());
+  toastEndsAt = 0;
+});
+$("toast").addEventListener("mouseleave", () => {
+  if (!toastBusy || toastEndsAt) return;
+  startToastTimer(toastRemaining);
+});
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  toast(t("copied", { label }), "ok");
+}
+const svgCopy = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const svgEdit = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+const svgTrash = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6"/></svg>';
+
+function filteredAccounts() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  if (!q) return accounts;
+  return accounts.filter((a) => (a.issuer + " " + a.account).toLowerCase().includes(q));
+}
+function render() {
+  const grid = $("accountsGrid");
+  grid.textContent = "";
+  codeCache.clear();
+  const list = filteredAccounts();
+  list.forEach((acct, i) => {
+    const card = document.createElement("article");
+    card.className = "card acct c" + (i % 6);
+    card.style.animationDelay = Math.min(i * 60, 360) + "ms";
+    card.dataset.id = acct.id;
+    if (acct.demo) {
+      const st = document.createElement("span");
+      st.className = "sticker"; st.textContent = "DEMO";
+      card.appendChild(st);
+    }
+    const head = document.createElement("div"); head.className = "acct-head";
+    const titles = document.createElement("div");
+    const iss = document.createElement("div"); iss.className = "acct-issuer"; iss.textContent = acct.issuer;
+    const acc = document.createElement("div"); acc.className = "acct-name"; acc.textContent = acct.account;
+    titles.append(iss, acc); head.appendChild(titles); card.appendChild(head);
+    const codeBtn = document.createElement("button");
+    codeBtn.type = "button"; codeBtn.className = "code-btn";
+    codeBtn.setAttribute("aria-label", t("copyAria", { label: acct.issuer + " " + acct.account }));
+    const codeSpan = document.createElement("span"); codeSpan.className = "code"; codeSpan.textContent = "------";
+    if (acct.digits === 8) codeSpan.textContent = "--------";
+    codeBtn.appendChild(codeSpan);
+    const icon = document.createElement("span"); icon.innerHTML = svgCopy; codeBtn.appendChild(icon);
+    codeBtn.addEventListener("click", () => {
+      const entry = codeCache.get(acct.id);
+      if (entry) copyText(entry.plain, acct.issuer);
+    });
+    card.appendChild(codeBtn);
+    const meta = document.createElement("div"); meta.className = "acct-meta";
+    const left = document.createElement("span"); left.textContent = t("metaLine", { d: acct.digits, p: acct.period });
+    const right = document.createElement("span"); right.className = "remain"; right.textContent = "";
+    meta.append(left, right); card.appendChild(meta);
+    const bar = document.createElement("div"); bar.className = "bar acct-bar";
+    const fill = document.createElement("div"); fill.className = "bar-fill remain-bar"; bar.appendChild(fill); card.appendChild(bar);
+    const actions = document.createElement("div"); actions.className = "acct-actions";
+    const editBtn = document.createElement("button");
+    editBtn.type = "button"; editBtn.className = "icon-btn"; editBtn.innerHTML = svgEdit + "<span>" + t("editWord") + "</span>";
+    editBtn.setAttribute("aria-label", t("editAria", { issuer: acct.issuer }));
+    editBtn.addEventListener("click", () => openEdit(acct.id));
+    const delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "icon-btn"; delBtn.innerHTML = svgTrash + "<span>" + t("deleteWord") + "</span>";
+    delBtn.setAttribute("aria-label", t("deleteAria", { issuer: acct.issuer }));
+    delBtn.addEventListener("click", () => openDelete(acct.id));
+    actions.append(editBtn, delBtn); card.appendChild(actions);
+    grid.appendChild(card);
+  });
+  const total = accounts.length;
+  $("countLabel").textContent = total === 0 ? "" : t("countLine", { total, shown: list.length });
+  const empty = $("emptyState");
+  empty.hidden = list.length !== 0;
+  if (list.length === 0) {
+    $("emptyText").textContent = total === 0 ? t("emptyNone") : t("emptyNoMatch");
+  }
+  refreshCodes(true);
+}
+async function refreshCodes(force) {
+  const now = Date.now();
+  for (const acct of filteredAccounts()) {
+    const counter = Math.floor(now / 1000 / acct.period);
+    const cached = codeCache.get(acct.id);
+    if (!force && cached && cached.counter === counter) continue;
+    try {
+      const plain = await totpCode(acct, now);
+      codeCache.set(acct.id, { plain, counter });
+      const card = $("accountsGrid").querySelector('[data-id="' + acct.id + '"]');
+      if (card) {
+        const codeEl = card.querySelector(".code");
+        codeEl.textContent = groupCode(plain);
+        codeEl.classList.remove("tick"); void codeEl.offsetWidth; codeEl.classList.add("tick");
+      }
+    } catch (e) {
+      const card = $("accountsGrid").querySelector('[data-id="' + acct.id + '"]');
+      if (card) card.querySelector(".code").textContent = t("errCode");
+    }
+  }
+}
+function tickLoop() {
+  const now = Date.now();
+  refreshGenCodes(false);
+  document.querySelectorAll("#accountsGrid .acct").forEach((card) => {
+    const acct = accounts.find((a) => a.id === card.dataset.id);
+    if (!acct) return;
+    const remain = acct.period - (Math.floor(now / 1000) % acct.period);
+    card.querySelector(".remain").textContent = t("remain", { n: remain });
+    card.querySelector(".remain-bar").style.width = (remain / acct.period * 100) + "%";
+  });
+  refreshCodes(false);
+}
+let openOverlayCount = 0;
+let scrollLockY = null;
+function lockScroll() {
+  if (scrollLockY !== null) return;
+  scrollLockY = window.scrollY;
+  const sbw = window.innerWidth - document.documentElement.clientWidth;
+  if (sbw > 0) document.body.style.paddingRight = sbw + "px";
+  document.body.style.position = "fixed";
+  document.body.style.top = -scrollLockY + "px";
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.documentElement.style.overflow = "hidden";
+}
+function unlockScroll() {
+  if (scrollLockY === null) return;
+  const y = scrollLockY;
+  scrollLockY = null;
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.left = "";
+  document.body.style.right = "";
+  document.body.style.paddingRight = "";
+  document.documentElement.style.overflow = "";
+  const prevBehavior = document.documentElement.style.scrollBehavior;
+  document.documentElement.style.scrollBehavior = "auto";
+  window.scrollTo(0, y);
+  document.documentElement.style.scrollBehavior = prevBehavior;
+}
+function focusIfDesktop(el) { if (el && window.matchMedia("(pointer: fine)").matches) el.focus(); }
+function showOverlay(id) {
+  lastFocus = document.activeElement;
+  const o = $(id);
+  if (o._closeTimer) { clearTimeout(o._closeTimer); o._closeTimer = null; }
+  o.classList.remove("closing");
+  if (o.hidden) { o.hidden = false; openOverlayCount++; if (openOverlayCount === 1) lockScroll(); }
+  if (window.matchMedia("(pointer: fine)").matches) {
+    const f = o.querySelector("input, select, button");
+    if (f) f.focus();
+  } else {
+    const d = o.querySelector(".dialog");
+    if (d) d.focus();
+  }
+}
+function hideOverlay(id) {
+  const o = $(id);
+  if (o.hidden || o.classList.contains("closing")) return;
+  o.classList.add("closing");
+  openOverlayCount = Math.max(0, openOverlayCount - 1);
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+  o._closeTimer = setTimeout(() => {
+    o.hidden = true;
+    o.classList.remove("closing");
+    o._closeTimer = null;
+    if (openOverlayCount === 0) unlockScroll();
+  }, 190);
+}
+function openAdd() {
+  editingId = null;
+  $("modalTitle").textContent = t("addTitle");
+  $("acctForm").reset();
+  $("fDigits").value = "6"; $("fPeriod").value = "30"; $("fAlgo").value = "SHA-1";
+  $("formError").hidden = true;
+  showOverlay("acctOverlay");
+  focusIfDesktop($("fIssuer"));
+}
+function openEdit(id) {
+  const acct = accounts.find((a) => a.id === id); if (!acct) return;
+  editingId = id;
+  $("modalTitle").textContent = t("editTitle");
+  $("fIssuer").value = acct.issuer; $("fAccount").value = acct.account; $("fSecret").value = acct.secret;
+  $("fDigits").value = String(acct.digits); $("fPeriod").value = String(acct.period); $("fAlgo").value = acct.algo || "SHA-1";
+  $("fOtp").value = ""; $("formError").hidden = true;
+  showOverlay("acctOverlay");
+  focusIfDesktop($("fIssuer"));
+}
+function openDelete(id) {
+  const acct = accounts.find((a) => a.id === id); if (!acct) return;
+  pendingDeleteId = id;
+  $("delText").textContent = t("delText", { issuer: acct.issuer, account: acct.account });
+  showOverlay("delOverlay");
+  $("delCancelBtn").focus();
+}
+function parseOtpLink() {
+  const raw = $("fOtp").value.trim();
+  const err = $("formError");
+  if (!raw) { err.textContent = t("otpEmpty"); err.hidden = false; return; }
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "otpauth:" || url.hostname !== "totp") throw new Error("bukan totp");
+    const params = url.searchParams;
+    const secret = params.get("secret");
+    if (!secret) throw new Error("tanpa secret");
+    const label = decodeURIComponent(url.pathname.replace(/^\//, ""));
+    const parts = label.split(":");
+    let issuer = params.get("issuer") || (parts.length > 1 ? parts[0] : "");
+    let account = parts.length > 1 ? parts.slice(1).join(":") : label;
+    if (issuer) $("fIssuer").value = issuer;
+    if (account) $("fAccount").value = account;
+    $("fSecret").value = normalizeSecret(secret);
+    if (params.get("digits")) $("fDigits").value = params.get("digits");
+    if (params.get("period")) $("fPeriod").value = params.get("period");
+    if (params.get("algorithm")) $("fAlgo").value = params.get("algorithm").replace("SHA1", "SHA-1").replace("SHA256", "SHA-256").replace("SHA512", "SHA-512");
+    err.hidden = true;
+    toast(t("otpFilled"), "ok");
+  } catch (e) {
+    err.textContent = t("otpInvalid");
+    err.hidden = false;
+  }
+}
+$("acctForm").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const err = $("formError");
+  const issuer = $("fIssuer").value.trim();
+  const account = $("fAccount").value.trim();
+  const secret = normalizeSecret($("fSecret").value);
+  if (!issuer || !account || !secret) {
+    err.textContent = t("requiredAll");
+    err.hidden = false; return;
+  }
+  try { base32Decode(secret); }
+  catch (e) { err.textContent = e.message + t("secretErrSuffix"); err.hidden = false; return; }
+  const data = { issuer, account, secret, digits: Number($("fDigits").value), period: Number($("fPeriod").value), algo: $("fAlgo").value };
+  if (editingId) {
+    const old = accounts.find((a) => a.id === editingId);
+    Object.assign(old, data);
+    toast(t("acctUpdated", { issuer }), "ok");
+  } else {
+    accounts.push(Object.assign({ id: uid() }, data));
+    toast(t("acctAdded", { issuer }), "ok");
+  }
+  saveAccounts(); hideOverlay("acctOverlay"); render();
+});
+$("parseOtpBtn").addEventListener("click", parseOtpLink);
+$("cancelBtn").addEventListener("click", () => hideOverlay("acctOverlay"));
+$("delCancelBtn").addEventListener("click", () => hideOverlay("delOverlay"));
+$("delConfirmBtn").addEventListener("click", () => {
+  const acct = accounts.find((a) => a.id === pendingDeleteId);
+  accounts = accounts.filter((a) => a.id !== pendingDeleteId);
+  pendingDeleteId = null;
+  saveAccounts(); hideOverlay("delOverlay"); render();
+  toast(acct ? t("acctDeleted", { issuer: acct.issuer }) : t("acctDeletedPlain"), "ok");
+});
+["toolbarAddBtn", "emptyAddBtn"].forEach((id) => $(id).addEventListener("click", openAdd));
+$("searchInput").addEventListener("input", render);
+$("exportBtn").addEventListener("click", () => {
+  if (!accounts.length) { toast(t("noAccountsExport"), "info"); return; }
+  const blob = new Blob([JSON.stringify({ app: "2fa.bravoduck.tech", version: 1, accounts }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "cadangan-2fa-bravoduck.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(t("exportedToast"), "ok");
+});
+function startImport() { $("importError").hidden = true; $("importFile").click(); }
+$("importBtn").addEventListener("click", startImport);
+$("importFile").addEventListener("change", () => {
+  const file = $("importFile").files[0];
+  $("importFile").value = "";
+  if (!file) return;
+  file.text().then((text) => {
+    try {
+      const data = JSON.parse(text);
+      const items = Array.isArray(data) ? data : data.accounts;
+      if (!Array.isArray(items)) throw new Error("format");
+      let added = 0, skipped = 0;
+      for (const it of items) {
+        try {
+          const secret = normalizeSecret(it.secret || "");
+          base32Decode(secret);
+          if (!it.issuer || !it.account) throw new Error("kosong");
+          const dupe = accounts.some((a) => a.issuer === it.issuer && a.account === it.account && a.secret === secret);
+          if (dupe) { skipped++; continue; }
+          accounts.push({ id: uid(), issuer: String(it.issuer), account: String(it.account), secret, digits: it.digits === 8 ? 8 : 6, period: it.period === 60 ? 60 : 30, algo: ["SHA-1", "SHA-256", "SHA-512"].includes(it.algo) ? it.algo : "SHA-1" });
+          added++;
+        } catch (e) { skipped++; }
+      }
+      saveAccounts(); render();
+      toast(t("importDone", { a: added, s: skipped }), "ok");
+    } catch (e) {
+      const box = $("importError");
+      box.textContent = t("importErr");
+      box.hidden = false;
+    }
+  });
+});
+document.querySelectorAll(".overlay").forEach((o) => {
+  o.addEventListener("click", (ev) => {
+    if (ev.target !== o) return;
+    if (o.id === "scanOverlay") stopScan(); else hideOverlay(o.id);
+  });
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") {
+    hideOverlay("acctOverlay"); hideOverlay("delOverlay");
+    if (!$("scanOverlay").hidden) stopScan();
+  }
+});
+let genTokens = [];
+const genCache = new Map();
+function parseOtpauthLine(raw) {
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "otpauth:" || url.hostname !== "totp") return null;
+    const params = url.searchParams;
+    const secret = params.get("secret");
+    if (!secret) return null;
+    const label = decodeURIComponent(url.pathname.replace(/^\//, ""));
+    const parts = label.split(":");
+    const issuer = params.get("issuer") || (parts.length > 1 ? parts[0] : "Token");
+    const account = parts.length > 1 ? parts.slice(1).join(":") : label;
+    return { secret: normalizeSecret(secret), issuer, account,
+      digits: params.get("digits") === "8" ? 8 : 6,
+      period: params.get("period") === "60" ? 60 : 30,
+      algo: (params.get("algorithm") || "SHA1").replace("SHA256", "SHA-256").replace("SHA512", "SHA-512").replace("SHA1", "SHA-1") };
+  } catch (e) { return null; }
+}
+function parseGenInput() {
+  const lines = $("genInput").value.split(/\n/).map((s) => s.trim()).filter(Boolean);
+  genTokens = [];
+  genCache.clear();
+  const errors = [];
+  lines.forEach((line, idx) => {
+    if (/^otpauth:\/\//i.test(line)) {
+      const parsed = parseOtpauthLine(line);
+      if (!parsed) { errors.push(t("lineOtpInvalid", { n: idx + 1 })); return; }
+      try { base32Decode(parsed.secret); } catch (e) { errors.push(t("lineSecretInLink", { n: idx + 1 })); return; }
+      genTokens.push(Object.assign({ label: parsed.issuer + (parsed.account ? " " + parsed.account : "") }, parsed));
+      return;
+    }
+    const secret = normalizeSecret(line);
+    try { base32Decode(secret); }
+    catch (e) { errors.push(t("lineNotBase32", { n: idx + 1 })); return; }
+    genTokens.push({ label: t("tokenN", { n: genTokens.length + 1 }), secret, digits: 6, period: 30, algo: "SHA-1" });
+  });
+  const errBox = $("genError");
+  if (errors.length) { errBox.textContent = errors.join(" "); errBox.hidden = false; }
+  else errBox.hidden = true;
+  renderGenTokens();
+}
+function renderGenTokens() {
+  const wrap = $("genTokens");
+  wrap.textContent = "";
+  $("genEmpty").hidden = genTokens.length !== 0;
+  genTokens.forEach((tok, i) => {
+    const card = document.createElement("article");
+    card.className = "card token"; card.dataset.gidx = String(i);
+    card.style.animationDelay = Math.min(i * 60, 300) + "ms";
+    const label = document.createElement("input");
+    label.type = "text"; label.className = "token-label"; label.value = tok.label;
+    label.setAttribute("aria-label", t("tokenNameAria", { n: i + 1 }));
+    label.addEventListener("input", () => { tok.label = label.value; });
+    card.appendChild(label);
+    const codeBtn = document.createElement("button");
+    codeBtn.type = "button"; codeBtn.className = "code-btn";
+    codeBtn.setAttribute("aria-label", t("copyAria", { label: tok.label }));
+    const codeSpan = document.createElement("span"); codeSpan.className = "code"; codeSpan.textContent = "------";
+    codeBtn.appendChild(codeSpan);
+    const icon = document.createElement("span"); icon.innerHTML = svgCopy; codeBtn.appendChild(icon);
+    codeBtn.addEventListener("click", () => {
+      const entry = genCache.get(i);
+      if (entry) copyText(entry.plain, tok.label);
+    });
+    card.appendChild(codeBtn);
+    const meta = document.createElement("div"); meta.className = "acct-meta";
+    const left = document.createElement("span"); left.textContent = t("notStored");
+    const right = document.createElement("span"); right.className = "remain"; right.textContent = "";
+    meta.append(left, right); card.appendChild(meta);
+    const bar = document.createElement("div"); bar.className = "bar acct-bar";
+    const fill = document.createElement("div"); fill.className = "bar-fill remain-bar"; bar.appendChild(fill); card.appendChild(bar);
+    const actions = document.createElement("div"); actions.className = "acct-actions";
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button"; saveBtn.className = "icon-btn"; saveBtn.innerHTML = "<span>" + t("saveToSaved") + "</span>";
+    saveBtn.setAttribute("aria-label", t("saveTokenAria", { label: tok.label }));
+    saveBtn.addEventListener("click", () => openAddWith(tok));
+    actions.appendChild(saveBtn); card.appendChild(actions);
+    wrap.appendChild(card);
+  });
+  refreshGenCodes(true);
+}
+async function refreshGenCodes(force) {
+  const now = Date.now();
+  for (let i = 0; i < genTokens.length; i++) {
+    const tok = genTokens[i];
+    const counter = Math.floor(now / 1000 / tok.period);
+    const cached = genCache.get(i);
+    if (!force && cached && cached.counter === counter) continue;
+    try {
+      const plain = await totpCode(tok, now);
+      genCache.set(i, { plain, counter });
+      const card = $("genTokens").querySelector('[data-gidx="' + i + '"]');
+      if (card) {
+        const codeEl = card.querySelector(".code");
+        codeEl.textContent = groupCode(plain);
+        codeEl.classList.remove("tick"); void codeEl.offsetWidth; codeEl.classList.add("tick");
+      }
+    } catch (e) {
+      const card = $("genTokens").querySelector('[data-gidx="' + i + '"]');
+      if (card) card.querySelector(".code").textContent = t("errCode");
+    }
+  }
+  const now2 = Date.now();
+  document.querySelectorAll("#genTokens .token").forEach((card) => {
+    const tok = genTokens[Number(card.dataset.gidx)];
+    if (!tok) return;
+    const remain = tok.period - (Math.floor(now2 / 1000) % tok.period);
+    card.querySelector(".remain").textContent = t("remain", { n: remain });
+    card.querySelector(".remain-bar").style.width = (remain / tok.period * 100) + "%";
+  });
+}
+function openAddWith(tok) {
+  openAdd();
+  $("fSecret").value = tok.secret;
+  $("fDigits").value = String(tok.digits || 6);
+  $("fPeriod").value = String(tok.period || 30);
+  $("fAlgo").value = tok.algo || "SHA-1";
+  if (tok.issuer) $("fIssuer").value = tok.issuer;
+  if (tok.account) $("fAccount").value = tok.account;
+  focusIfDesktop($("fIssuer"));
+}
+let genDebounce = null;
+$("genInput").addEventListener("input", () => { clearTimeout(genDebounce); genDebounce = setTimeout(parseGenInput, 120); });
+$("genPasteBtn").addEventListener("click", async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!text) { toast(t("clipEmpty"), "info"); return; }
+    $("genInput").value = text;
+    parseGenInput();
+  } catch (e) { toast(t("clipDenied"), "err"); }
+});
+$("genClearBtn").addEventListener("click", () => {
+  $("genInput").value = "";
+  parseGenInput();
+  focusIfDesktop($("genInput"));
+});
+let jsqrPromise = null;
+let scanStream = null;
+let scanTimer = null;
+function ensureJsQR() {
+  if (window.jsQR) return Promise.resolve(true);
+  if (!jsqrPromise) {
+    jsqrPromise = new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = "/jsqr.js";
+      s.onload = () => resolve(!!window.jsQR);
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+  return jsqrPromise;
+}
+function handleDecodedText(text) {
+  const value = String(text || "").trim();
+  if (!value) return false;
+  const isOtp = /^otpauth:\/\//i.test(value) && !!parseOtpauthLine(value);
+  const asSecret = normalizeSecret(value);
+  let isSecret = false;
+  if (!isOtp) { try { base32Decode(asSecret); isSecret = asSecret.length >= 16; } catch (e) { isSecret = false; } }
+  if (!isOtp && !isSecret) return false;
+  const input = $("genInput");
+  input.value = input.value.trim() ? input.value.replace(/\s*$/, "") + "\n" + value : value;
+  parseGenInput();
+  toast(isOtp ? t("qrOtpOk") : t("qrSecretOk"), "ok");
+  return true;
+}
+async function decodeImageFile(file) {
+  const ok = await ensureJsQR();
+  if (!ok) { toast(t("libFail"), "err"); return; }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = $("scanCanvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const result = window.jsQR(imageData.data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" });
+    if (result && handleDecodedText(result.data)) { if (!$("scanOverlay").hidden) stopScan(); }
+    else toast(t("qrNone"), "err");
+  } catch (e) { toast(t("imgBad"), "err"); }
+  finally { URL.revokeObjectURL(url); }
+}
+async function acquireCamera() {
+  try { return await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
+  catch (e) { return await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+}
+function stopScan() {
+  if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+  if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+  const v = $("scanVideo");
+  if (v) v.srcObject = null;
+  hideOverlay("scanOverlay");
+}
+async function startScan() {
+  const status = $("scanStatus");
+  const errBox = $("scanError");
+  errBox.hidden = true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showOverlay("scanOverlay");
+    errBox.textContent = t("noCamApi");
+    errBox.hidden = false;
+    status.textContent = t("noCamStatus");
+    return;
+  }
+  const camPromise = acquireCamera();
+  camPromise.catch(() => {});
+  showOverlay("scanOverlay");
+  status.textContent = t("scanPreparing");
+  const libOk = await ensureJsQR();
+  if (!libOk) {
+    errBox.textContent = t("libFail");
+    errBox.hidden = false;
+    camPromise.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
+    return;
+  }
+  try { scanStream = await camPromise; }
+  catch (e) {
+    errBox.textContent = t("camDenied");
+    errBox.hidden = false;
+    status.textContent = t("camDeniedStatus");
+    return;
+  }
+  const video = $("scanVideo");
+  video.srcObject = scanStream;
+  try { await video.play(); } catch (e) {}
+  status.textContent = t("camReady");
+  const canvas = $("scanCanvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  scanTimer = setInterval(() => {
+    if (!scanStream || video.readyState < 2 || !video.videoWidth) return;
+    const scale = Math.min(1, 1280 / video.videoWidth);
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    let imageData;
+    try { imageData = ctx.getImageData(0, 0, canvas.width, canvas.height); } catch (e) { return; }
+    const result = window.jsQR(imageData.data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" });
+    if (result && result.data) {
+      if (handleDecodedText(result.data)) stopScan();
+      else { status.textContent = t("qrWrong"); }
+    }
+  }, 180);
+}
+$("genScanBtn").addEventListener("click", startScan);
+$("scanCancelBtn").addEventListener("click", stopScan);
+$("genUploadBtn").addEventListener("click", () => $("qrFile").click());
+$("scanUploadBtn").addEventListener("click", () => $("qrFile").click());
+$("qrFile").addEventListener("change", () => {
+  const file = $("qrFile").files[0];
+  $("qrFile").value = "";
+  if (file) decodeImageFile(file);
+});
+function applyLang(l) {
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  document.documentElement.lang = l;
+  document.title = t("docTitle");
+  const md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute("content", t("docDesc"));
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.setAttribute("placeholder", t(el.dataset.i18nPh)); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  $("marqueeTrack").querySelectorAll("span").forEach((s) => { s.textContent = t("marquee"); });
+  $("langIdBtn").setAttribute("aria-pressed", String(l === "id"));
+  $("langEnBtn").setAttribute("aria-pressed", String(l === "en"));
+  $("modalTitle").textContent = t(editingId ? "editTitle" : "addTitle");
+  render();
+  if ($("genInput").value.trim() || genTokens.length) parseGenInput();
+}
+$("langIdBtn").addEventListener("click", () => applyLang("id"));
+$("langEnBtn").addEventListener("click", () => applyLang("en"));
+applyLang(lang);
+tickLoop();
+setInterval(tickLoop, 200);
+</script>
+</body>
+</html>

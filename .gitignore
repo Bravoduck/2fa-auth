@@ -1,0 +1,9 @@
+# Build output (regenerate with build_worker.py)
+worker.js
+
+# Python
+__pycache__/
+*.pyc
+
+# Local environment
+.env
